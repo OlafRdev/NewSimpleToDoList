@@ -47,6 +47,8 @@ function App() {
       color: "",
       due_date: ""
     });
+    
+    setShowForm(false);
   };
 
   return (
