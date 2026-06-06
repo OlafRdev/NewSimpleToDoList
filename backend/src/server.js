@@ -25,6 +25,23 @@ app.get("/tasks", async (req, res) => {
   }
 });
 
+app.post("/tasks", async (req, res) => {
+  try {
+    const { name, description, color, due_date } = req.body;
+
+    const result = await pool.query(
+      `INSERT INTO tasks (name, description, color, due_date)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [name, description, color, due_date]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database error");
+  }
+});
+
 app.listen(8001, () => {
   console.log("Server running on http://localhost:8001");
 });

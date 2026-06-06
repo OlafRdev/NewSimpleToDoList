@@ -3,7 +3,6 @@ import { ClipboardPlus, CircleX, BadgePlus, Search, FolderDot } from "lucide-rea
 
 function App() {
   const [showForm, setShowForm] = useState(false);
-  const [color, setColor] = useState("");
 
   const colors = [
     "crimson", "firebrick", "darkred", "chocolate", "orange",
@@ -11,6 +10,44 @@ function App() {
     "aqua", "deepskyblue", "royalblue", "darkblue", "indigo",
     "orchid", "darkorchid", "magenta", "palevioletred", "sienna"
   ];
+
+  interface TaskForm {
+    name: string;
+    description: string;
+    color: string;
+    due_date: string;
+  }
+
+  const [form, setForm] = useState<TaskForm>({
+    name: "",
+    description: "",
+    color: "",
+    due_date: ""
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    await fetch("http://localhost:8001/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form)
+    });
+
+    setForm({
+      name: "",
+      description: "",
+      color: "",
+      due_date: ""
+    });
+  };
 
   return (
     <>
@@ -25,19 +62,24 @@ function App() {
       <br />
       {showForm && (
         <div className="flex justify-center mt-10">
-          <form className="w-105 p-6 border rounded shadow">
+          <form className="w-105 p-6 border rounded shadow" onSubmit={handleSubmit}>
             <h2>Add new task</h2> <br />
-            <div><label>Name <br /><input type="text" placeholder="Task name" required /></label></div> <br /><br />
-            <div><label>Description <br /><textarea placeholder="Task description" rows={4}></textarea></label></div> <br /><br />
-            <div><label>Due date <br /><input type="date"></input></label></div> <br /><br />
+            <div><label>Name <br /><input type="text" placeholder="Task name" required name="name" value={form.name} onChange={handleChange} /></label></div> <br /><br />
+            <div><label>Description <br /><textarea placeholder="Task description" rows={4} name="description" value={form.description} onChange={handleChange}></textarea></label></div> <br /><br />
+            <div><label>Due date <br /><input type="date" name="due_date" value={form.due_date} onChange={handleChange} /></label></div> <br /><br />
             <div>
               <label>Color</label><br />
               <div className="inline-grid grid-cols-5 gap-2">
                 {colors.map((c) => (
                   <div
                     key={c}
-                    onClick={() => setColor(c)}
-                    className={`circle ${color === c ? "active" : ""}`}
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        color: c
+                      })
+                    }
+                    className={`circle ${form.color === c ? "active" : ""}`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
