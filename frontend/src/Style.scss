@@ -1,0 +1,17 @@
+.circle{
+     width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 0.15s ease;
+  border: 2px solid transparent;
+  &:hover {
+  transform: scale(1.1);
+  filter: brightness(1.1);
+}
+}
+
+.circle.active {
+  border: 2px solid white;
+  transform: scale(1.15);
+}

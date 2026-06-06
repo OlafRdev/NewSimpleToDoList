@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { ClipboardPlus, CircleX, BadgePlus, Search, FolderDot } from "lucide-react";
+
+function App() {
+  const [showForm, setShowForm] = useState(false);
+  const [color, setColor] = useState("");
+
+  const colors = [
+    "crimson", "firebrick", "darkred", "chocolate", "orange",
+    "gold", "yellow", "limegreen", "forestgreen", "teal",
+    "aqua", "deepskyblue", "royalblue", "darkblue", "indigo",
+    "orchid", "darkorchid", "magenta", "palevioletred", "sienna"
+  ];
+
+  return (
+    <>
+      <h1>
+        NewSimpleToDoList
+      </h1>
+      <br />
+      <div className="flex items-center justify-center">
+        <Search className="m-2" /> <input type="search" placeholder="Search for a task" className="w-80 m-2" />
+        <button onClick={() => setShowForm(true)} className="flex items-center gap-2 bg-blue-500 px-4 py-2 hover:bg-blue-700  text-white rounded transition-all duration-300 ease-in-out"><BadgePlus /> Add new task</button>
+      </div>
+      <br />
+      {showForm && (
+        <div className="flex justify-center mt-10">
+          <form className="w-105 p-6 border rounded shadow">
+            <h2>Add new task</h2> <br />
+            <div><label>Name <br /><input type="text" placeholder="Task name" required /></label></div> <br /><br />
+            <div><label>Description <br /><textarea placeholder="Task description" rows={4}></textarea></label></div> <br /><br />
+            <div><label>Due date <br /><input type="date"></input></label></div> <br /><br />
+            <div>
+              <label>Color</label><br />
+              <div className="inline-grid grid-cols-5 gap-2">
+                {colors.map((c) => (
+                  <div
+                    key={c}
+                    onClick={() => setColor(c)}
+                    className={`circle ${color === c ? "active" : ""}`}
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
+            </div><br /><br />
+            <div className="flex justify-center gap-4">
+              <button type="submit" className="flex items-center gap-2 bg-green-700 px-4 py-2 hover:bg-green-900  text-white rounded transition-all duration-300 ease-in-out" ><ClipboardPlus /> Save task</button>
+              <button type="button" onClick={() => setShowForm(false)} className="flex items-center gap-2 bg-red-600 px-4 py-2 hover:bg-red-800  text-white rounded transition-all duration-300 ease-in-out"><CircleX /> Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <FolderDot size={100} /><br />
+        <h2>No tasks yet</h2>
+        <p>You can add a task by fulfilling the adding task form.</p>
+      </div>
+    </>
+  )
+}
+
+export default App
