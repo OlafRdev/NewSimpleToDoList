@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ClipboardPlus, CircleX, BadgePlus, Search, FolderDot } from "lucide-react";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
+  const [tasks, setTasks] = useState<Task[]>([]);
 
   const colors = [
     "crimson", "firebrick", "darkred", "chocolate", "orange",
@@ -17,6 +18,15 @@ function App() {
     color: string;
     due_date: string;
   }
+
+  interface Task {
+  id: number;
+  name: string;
+  description: string;
+  color: string;
+  due_date: string | null;
+  completed: boolean;
+}
 
   const [form, setForm] = useState<TaskForm>({
     name: "",
@@ -47,10 +57,26 @@ function App() {
       color: "",
       due_date: ""
     });
-    
+
     setShowForm(false);
   };
 
+  const fetchTasks = async () => {
+    try {
+      const response = await fetch("http://localhost:8001/tasks");
+      if (!response.ok) {
+        throw new Error("Failed to fetch tasks");
+      }
+      const data = await response.json();
+      setTasks(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
   return (
     <>
       <h1>
@@ -95,11 +121,27 @@ function App() {
         </div>
       )}
 
+      {tasks.length === 0 ? (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <FolderDot size={100} /><br />
         <h2>No tasks yet</h2>
         <p>You can add a task by fulfilling the adding task form.</p>
       </div>
+      ) : (
+  <div className="flex flex-col gap-4 p-4">
+    {tasks.map((task) => (
+      <div
+        key={task.id}
+        className="border rounded-xl p-4 task"
+        style={{backgroundColor: task.color}}
+      >
+        <h2>{task.name}</h2>
+        <p>{task.description}</p>
+        {task.due_date ? <small>{new Date(task.due_date).toLocaleDateString()}</small> : ""}
+      </div>
+    ))}
+  </div>
+)}
     </>
   )
 }
