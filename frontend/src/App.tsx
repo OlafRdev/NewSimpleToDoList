@@ -20,26 +20,30 @@ function App() {
   }
 
   interface Task {
-  id: number;
-  name: string;
-  description: string;
-  color: string;
-  due_date: string | null;
-  completed: boolean;
-}
+    id: number;
+    name: string;
+    description: string;
+    color: string;
+    due_date: string | null;
+    completed: boolean;
+  }
 
   const [form, setForm] = useState<TaskForm>({
     name: "",
     description: "",
-    color: "",
+    color: "crimson",
     due_date: ""
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    });
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -51,10 +55,12 @@ function App() {
       body: JSON.stringify(form)
     });
 
+    await fetchTasks();
+
     setForm({
       name: "",
       description: "",
-      color: "",
+      color: "crimson",
       due_date: ""
     });
 
@@ -122,26 +128,26 @@ function App() {
       )}
 
       {tasks.length === 0 ? (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <FolderDot size={100} /><br />
-        <h2>No tasks yet</h2>
-        <p>You can add a task by fulfilling the adding task form.</p>
-      </div>
+        <div className="flex flex-col items-center justify-center min-h-screen">
+          <FolderDot size={100} /><br />
+          <h2>No tasks yet</h2>
+          <p>You can add a task by fulfilling the adding task form.</p>
+        </div>
       ) : (
-  <div className="flex flex-col gap-4 p-4">
-    {tasks.map((task) => (
-      <div
-        key={task.id}
-        className="border rounded-xl p-4 task"
-        style={{backgroundColor: task.color}}
-      >
-        <h2>{task.name}</h2>
-        <p>{task.description}</p>
-        {task.due_date ? <small>{new Date(task.due_date).toLocaleDateString()}</small> : ""}
-      </div>
-    ))}
-  </div>
-)}
+        <div className="flex flex-col gap-4 p-4">
+          {tasks.map((task) => (
+            <div
+              key={task.id}
+              className="border rounded-xl p-4 task"
+              style={{ backgroundColor: task.color }}
+            >
+              <h2>{task.name}</h2>
+              {task.description && (<p>{task.description}</p>)}
+              {task.due_date && (<small>{new Date(task.due_date).toLocaleDateString()}</small>)}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   )
 }

@@ -33,7 +33,10 @@ app.post("/tasks", async (req, res) => {
       `INSERT INTO tasks (name, description, color, due_date)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [name, description, color, due_date]
+      [name,
+        description || null,
+        color || "crimson",
+        due_date || null]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
