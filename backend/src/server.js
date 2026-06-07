@@ -35,10 +35,32 @@ app.post("/tasks", async (req, res) => {
        RETURNING *`,
       [name,
         description || null,
-        color || "crimson",
+        color || "gray",
         due_date || null]
     );
     res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database error");
+  }
+});
+
+app.delete("/tasks/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      "DELETE FROM tasks WHERE id = $1 RETURNING *",
+      [id]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
+    }
+    res.json({
+      message: "Task deleted",
+      task: result.rows[0]
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send("Database error");

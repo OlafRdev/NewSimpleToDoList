@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ClipboardPlus, CircleX, BadgePlus, Search, FolderDot } from "lucide-react";
+import { ClipboardPlus, CircleX, BadgePlus, Search, FolderDot, Trash2 } from "lucide-react";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
@@ -80,6 +80,14 @@ function App() {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    await fetch(`http://localhost:8001/tasks/${id}`, {
+      method: "DELETE"
+    });
+
+    await fetchTasks();
+  };
+
   useEffect(() => {
     fetchTasks();
   }, []);
@@ -144,6 +152,9 @@ function App() {
               <h2>{task.name}</h2>
               {task.description && (<p>{task.description}</p>)}
               {task.due_date && (<small>{new Date(task.due_date).toLocaleDateString()}</small>)}
+              <div className="task-options">
+                <button onClick={() => handleDelete(task.id)} className="cursor-pointer"><Trash2 /></button>
+              </div>
             </div>
           ))}
         </div>

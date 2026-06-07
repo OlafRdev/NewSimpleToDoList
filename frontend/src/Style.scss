@@ -1,14 +1,15 @@
-.circle{
-     width: 32px;
+.circle {
+  width: 32px;
   height: 32px;
   border-radius: 50%;
   cursor: pointer;
   transition: 0.15s ease;
   border: 2px solid transparent;
+
   &:hover {
-  transform: scale(1.1);
-  filter: brightness(1.1);
-}
+    transform: scale(1.1);
+    filter: brightness(1.1);
+  }
 }
 
 .circle.active {
@@ -16,6 +17,19 @@
   transform: scale(1.15);
 }
 
-.task{
+.task {
+  position: relative;
   text-align: left;
+  .task-options {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    button{
+      border-radius: 50%;
+    }
+  }
 }
