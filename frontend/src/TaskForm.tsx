@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ClipboardPlus, CircleX } from "lucide-react";
+import { ClipboardPlus, CircleX, X } from "lucide-react";
 
 interface Task {
     id: number;
@@ -8,7 +8,7 @@ interface Task {
     color: string;
     due_date: string | null;
     completed: boolean;
-  }
+}
 
 interface TaskFormProps {
     onClose: () => void;
@@ -18,10 +18,10 @@ interface TaskFormProps {
 }
 
 interface TaskFormData {
-  name: string;
-  description: string;
-  color: string;
-  due_date: string;
+    name: string;
+    description: string;
+    color: string;
+    due_date: string;
 }
 
 function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
@@ -34,31 +34,31 @@ function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
     ];
 
     const [form, setForm] = useState<TaskFormData>({
-  name: "",
-    description: "",
-    color: "crimson",
-    due_date: ""
-});
-
-    useEffect(() => {
-    if (mode === "edit" && task) {
-      setForm({
-        name: task.name ?? "",
-        description: task.description ?? "",
-        color: task.color ?? "crimson",
-        due_date: task.due_date ? task.due_date.slice(0, 10) : ""
-      });
-    }
-
-    if (mode === "create") {
-      setForm({
         name: "",
         description: "",
         color: "crimson",
         due_date: ""
-      });
-    }
-  }, [task, mode]);
+    });
+
+    useEffect(() => {
+        if (mode === "edit" && task) {
+            setForm({
+                name: task.name ?? "",
+                description: task.description ?? "",
+                color: task.color ?? "crimson",
+                due_date: task.due_date ? task.due_date.slice(0, 10) : ""
+            });
+        }
+
+        if (mode === "create") {
+            setForm({
+                name: "",
+                description: "",
+                color: "crimson",
+                due_date: ""
+            });
+        }
+    }, [task, mode]);
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -75,20 +75,20 @@ function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
         e.preventDefault();
 
         if (mode === "create") {
-    await fetch("http://localhost:8001/tasks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form)
-    });
-  }
+            await fetch("http://localhost:8001/tasks", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form)
+            });
+        }
 
-  if (mode === "edit") {
-    await fetch(`http://localhost:8001/tasks/${task?.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form)
-    });
-  }
+        if (mode === "edit") {
+            await fetch(`http://localhost:8001/tasks/${task?.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form)
+            });
+        }
 
         await onSuccess();
         onClose();
@@ -97,6 +97,7 @@ function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
     return (
         <div className="flex justify-center mt-10">
             <form className="w-105 p-6 border rounded shadow" onSubmit={handleSubmit}>
+                {mode === "edit" && (<button type="button" onClick={onClose} className="cancel-btn"><X /></button>)}
                 <h2>{mode === "edit" ? "Edit task" : "Add new task"}</h2> <br />
                 <div><label>Name <br /><input type="text" placeholder="Task name" required name="name" value={form.name} onChange={handleChange} /></label></div> <br /><br />
                 <div><label>Description <br /><textarea placeholder="Task description" rows={4} name="description" value={form.description} onChange={handleChange}></textarea></label></div> <br /><br />
@@ -121,7 +122,7 @@ function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
                 </div><br /><br />
                 <div className="flex justify-center gap-4">
                     <button type="submit" className="flex items-center gap-2 bg-green-700 px-4 py-2 hover:bg-green-900  text-white rounded transition-all duration-300 ease-in-out" ><ClipboardPlus />{mode === "edit" ? "Save changes" : "Save task"}</button>
-                    <button type="button" onClick={onClose} className="flex items-center gap-2 bg-red-600 px-4 py-2 hover:bg-red-800  text-white rounded transition-all duration-300 ease-in-out"><CircleX /> Cancel</button>
+                    {mode === "create" && (<button type="button" onClick={onClose} className="flex items-center gap-2 bg-red-600 px-4 py-2 hover:bg-red-800  text-white rounded transition-all duration-300 ease-in-out"><CircleX /> Cancel</button>)}
                 </div>
             </form>
         </div>

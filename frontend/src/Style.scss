@@ -20,6 +20,7 @@
 .task {
   position: relative;
   text-align: left;
+
   .task-options {
     position: absolute;
     right: 1rem;
@@ -28,14 +29,68 @@
     display: flex;
     flex-direction: row;
     gap: 1.5rem;
-    button{
+
+    button {
       border-radius: 50%;
       padding: 4px;
-      &:hover{
+
+      &:hover {
         outline: 2px solid white;
-  outline-offset: 2px;
+        outline-offset: 2px;
         filter: brightness(50%);
       }
     }
+  }
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  backdrop-filter: blur(2px);
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.modal-bg.fade-out {
+  opacity: 0;
+}
+
+.modal {
+  width: 420px;
+  border-radius: 12px;
+  opacity: 1;
+  transform: scale(1);
+  transition: all 300ms ease;
+  animation: show 0.15s ease-out;
+}
+
+.modal.modal-out {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.cancel-btn {
+  float: right;
+  border-radius: 50%;
+
+  &:hover {
+    outline: 2px solid white;
+    outline-offset: 2px;
+    filter: brightness(80%);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }

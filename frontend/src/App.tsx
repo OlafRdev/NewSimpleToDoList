@@ -6,6 +6,7 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
 
   interface Task {
     id: number;
@@ -37,8 +38,16 @@ function App() {
     await fetchTasks();
   };
 
- const formatDate = (date: string) => date.split("-").reverse().join("-");
+  const formatDate = (date: string) => date.split("-").reverse().join("-");
 
+  const closeEditModal = () => {
+    setIsClosing(true);
+
+    setTimeout(() => {
+      setEditingTask(null);
+      setIsClosing(false);
+    }, 250);
+  };
   useEffect(() => {
     fetchTasks();
   }, []);
@@ -53,12 +62,30 @@ function App() {
         <button onClick={() => setShowForm(true)} className="flex items-center gap-2 bg-blue-500 px-4 py-2 hover:bg-blue-700  text-white rounded transition-all duration-300 ease-in-out"><BadgePlus /> Add new task</button>
       </div>
       <br />
-       {showForm && (
+      {showForm && !editingTask && (
         <TaskForm
           mode="create"
           onClose={() => setShowForm(false)}
           onSuccess={fetchTasks}
         />
+      )}
+      {editingTask && (
+        <div
+          className={`modal-bg ${isClosing ? "fade-out" : ""}`}
+          onClick={closeEditModal}
+        >
+          <div
+            className={`modal ${isClosing ? "modal-out" : ""}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <TaskForm
+              mode="edit"
+              task={editingTask}
+              onClose={closeEditModal}
+              onSuccess={fetchTasks}
+            />
+          </div>
+        </div>
       )}
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-screen">
@@ -84,14 +111,6 @@ function App() {
             </div>
           ))}
         </div>
-      )}
-      {editingTask && (
-        <TaskForm
-          mode="edit"
-          task={editingTask}
-          onClose={() => setEditingTask(null)}
-          onSuccess={fetchTasks}
-        />
       )}
     </>
   );
