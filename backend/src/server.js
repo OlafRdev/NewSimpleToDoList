@@ -73,15 +73,32 @@ app.put("/tasks/:id", async (req, res) => {
     const { name, description, color, due_date } = req.body;
 
     const result = await pool.query(
-    `UPDATE tasks
+      `UPDATE tasks
      SET name = $1,
          description = $2,
          color = $3,
          due_date = $4
      WHERE id = $5
      RETURNING *`,
-    [name, description || null, color, due_date || null, id]
-  );
+      [name, description || null, color, due_date || null, id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database error");
+  }
+});
+
+app.patch("/tasks/:id/toggle", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      `UPDATE tasks
+      SET completed = NOT completed
+      WHERE id = $1
+      RETURNING *`,
+      [id]
+    );
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);

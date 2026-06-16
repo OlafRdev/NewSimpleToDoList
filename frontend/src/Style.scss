@@ -94,3 +94,11 @@
     opacity: 1;
   }
 }
+
+.completed {
+  opacity: 0.5;
+
+  h2 {
+    text-decoration: line-through;
+  }
+}
