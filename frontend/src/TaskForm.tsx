@@ -1,14 +1,6 @@
 import { useState, useEffect } from "react";
 import { ClipboardPlus, CircleX, X } from "lucide-react";
-
-interface Task {
-    id: number;
-    name: string;
-    description: string;
-    color: string;
-    due_date: string | null;
-    completed: boolean;
-}
+import type { Task } from "./task";
 
 interface TaskFormProps {
     onClose: () => void;

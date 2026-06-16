@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { BadgePlus, Search, FolderDot, Trash2, PenLine, CircleCheck, History, Info } from "lucide-react";
 import TaskForm from "./TaskForm";
+import TaskInfo from "./TaskInfo";
+import type { Task } from "./task";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
@@ -8,15 +10,8 @@ function App() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [search, setSearch] = useState("");
+  const [infoTask, setInfoTask] = useState<Task | null>(null);
 
-  interface Task {
-    id: number;
-    name: string;
-    description: string;
-    color: string;
-    due_date: string | null;
-    completed: boolean;
-  }
 
   const fetchTasks = async () => {
     try {
@@ -122,7 +117,7 @@ function App() {
               {task.description && (<p>{task.description}</p>)}
               {task.due_date && <small>{formatDate(task.due_date)}</small>}
               <div className="task-options">
-                <button className="cursor-pointer" title="About task"><Info /></button>
+                <button onClick={() => setInfoTask(task)} className="cursor-pointer" title="About task"><Info /></button>
                 <button onClick={() => handleToggle(task.id)} className="cursor-pointer" title={task.completed ? "Mark as active" : "Mark as completed"}>{task.completed ? <History /> : <CircleCheck />}</button>
                 <button onClick={() => setEditingTask(task)} className="cursor-pointer" title="Edit task"><PenLine /></button>
                 <button onClick={() => handleDelete(task.id)} className="cursor-pointer" title="Delete task"><Trash2 /></button>
@@ -130,6 +125,12 @@ function App() {
             </div>
           ))}
         </div>
+      )}
+      {infoTask && (
+        <TaskInfo
+          task={infoTask}
+          onClose={() => setInfoTask(null)}
+        />
       )}
     </>
   );

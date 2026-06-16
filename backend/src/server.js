@@ -17,7 +17,7 @@ const pool = new Pool({
 
 app.get("/tasks", async (req, res) => {
   try {
-    const result = await pool.query(`SELECT id, name, description, color, TO_CHAR(due_date, 'YYYY-MM-DD') as due_date, completed FROM tasks`);
+    const result = await pool.query(`SELECT id, name, description, color, TO_CHAR(due_date, 'YYYY-MM-DD') as due_date, completed, created_at, updated_at FROM tasks`);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -28,7 +28,6 @@ app.get("/tasks", async (req, res) => {
 app.post("/tasks", async (req, res) => {
   try {
     const { name, description, color, due_date } = req.body;
-
     const result = await pool.query(
       `INSERT INTO tasks (name, description, color, due_date)
        VALUES ($1, $2, $3, $4)
@@ -77,7 +76,8 @@ app.put("/tasks/:id", async (req, res) => {
      SET name = $1,
          description = $2,
          color = $3,
-         due_date = $4
+         due_date = $4,
+       updated_at = NOW()
      WHERE id = $5
      RETURNING *`,
       [name, description || null, color, due_date || null, id]
