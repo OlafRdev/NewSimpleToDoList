@@ -17,7 +17,7 @@ const pool = new Pool({
 
 app.get("/tasks", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM tasks");
+    const result = await pool.query(`SELECT id, name, description, color, TO_CHAR(due_date, 'YYYY-MM-DD') as due_date, completed FROM tasks`);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -80,7 +80,7 @@ app.put("/tasks/:id", async (req, res) => {
          due_date = $4
      WHERE id = $5
      RETURNING *`,
-    [name, description, color, due_date, id]
+    [name, description || null, color, due_date || null, id]
   );
     res.json(result.rows[0]);
   } catch (err) {

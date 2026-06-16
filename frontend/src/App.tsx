@@ -37,6 +37,8 @@ function App() {
     await fetchTasks();
   };
 
+ const formatDate = (date: string) => date.split("-").reverse().join("-");
+
   useEffect(() => {
     fetchTasks();
   }, []);
@@ -74,7 +76,7 @@ function App() {
             >
               <h2>{task.name}</h2>
               {task.description && (<p>{task.description}</p>)}
-              {task.due_date && (<small>{new Date(task.due_date).toLocaleDateString()}</small>)}
+              {task.due_date && <small>{formatDate(task.due_date)}</small>}
               <div className="task-options">
                 <button onClick={() => setEditingTask(task)} className="cursor-pointer"><PenLine /></button>
                 <button onClick={() => handleDelete(task.id)} className="cursor-pointer"><Trash2 /></button>

@@ -46,7 +46,7 @@ function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
         name: task.name ?? "",
         description: task.description ?? "",
         color: task.color ?? "crimson",
-        due_date: task.due_date ?? ""
+        due_date: task.due_date ? task.due_date.slice(0, 10) : ""
       });
     }
 
