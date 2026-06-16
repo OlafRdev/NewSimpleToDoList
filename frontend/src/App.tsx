@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { BadgePlus, Search, FolderDot, Trash2 } from "lucide-react";
+import { BadgePlus, Search, FolderDot, Trash2, PenLine } from "lucide-react";
 import TaskForm from "./TaskForm";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   interface Task {
     id: number;
@@ -50,13 +51,13 @@ function App() {
         <button onClick={() => setShowForm(true)} className="flex items-center gap-2 bg-blue-500 px-4 py-2 hover:bg-blue-700  text-white rounded transition-all duration-300 ease-in-out"><BadgePlus /> Add new task</button>
       </div>
       <br />
-      {showForm && (
+       {showForm && (
         <TaskForm
+          mode="create"
           onClose={() => setShowForm(false)}
           onSuccess={fetchTasks}
         />
       )}
-
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-screen">
           <FolderDot size={100} /><br />
@@ -75,14 +76,23 @@ function App() {
               {task.description && (<p>{task.description}</p>)}
               {task.due_date && (<small>{new Date(task.due_date).toLocaleDateString()}</small>)}
               <div className="task-options">
+                <button onClick={() => setEditingTask(task)} className="cursor-pointer"><PenLine /></button>
                 <button onClick={() => handleDelete(task.id)} className="cursor-pointer"><Trash2 /></button>
               </div>
             </div>
           ))}
         </div>
       )}
+      {editingTask && (
+        <TaskForm
+          mode="edit"
+          task={editingTask}
+          onClose={() => setEditingTask(null)}
+          onSuccess={fetchTasks}
+        />
+      )}
     </>
-  )
+  );
 }
 
 export default App

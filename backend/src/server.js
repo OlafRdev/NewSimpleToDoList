@@ -67,6 +67,28 @@ app.delete("/tasks/:id", async (req, res) => {
   }
 });
 
+app.put("/tasks/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, description, color, due_date } = req.body;
+
+    const result = await pool.query(
+    `UPDATE tasks
+     SET name = $1,
+         description = $2,
+         color = $3,
+         due_date = $4
+     WHERE id = $5
+     RETURNING *`,
+    [name, description, color, due_date, id]
+  );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database error");
+  }
+});
+
 app.listen(8001, () => {
   console.log("Server running on http://localhost:8001");
 });
