@@ -147,7 +147,7 @@ function App() {
   }, [theme]);
   return (
     <>
-      <h1 className="text-5xl text-center m-8">
+      <h1 className="text-3xl md:text-4xl lg:text-5xl text-center m-8">
         NewSimpleToDoList
       </h1>
       <br />
@@ -158,7 +158,7 @@ function App() {
       {tasks.length === 0 ? "" :
         (
           <><br />
-            <select className="block mx-auto w-lg m-8" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <select className="block mx-auto w-full max-w-md" value={filter} onChange={(e) => setFilter(e.target.value)}>
               <option value="all">All tasks</option>
               <option value="active">Active tasks</option>
               <option value="completed">Completed tasks</option>
@@ -203,7 +203,7 @@ function App() {
           {filteredTasks.map((task) => (
             <div
               key={task.id}
-              className={`border rounded-xl p-4 w-7xl mx-auto task ${task.completed ? "completed" : ""}`}
+              className={`border rounded-xl p-4 w-full max-w-6xl mx-auto task ${task.completed ? "completed" : ""}`}
               style={{ backgroundColor: task.color }}
             >
               <h2 className="text-2xl text-gray-200 font-semibold">{task.name}</h2>
