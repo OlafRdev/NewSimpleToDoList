@@ -17,7 +17,7 @@ const pool = new Pool({
 
 app.get("/tasks", async (req, res) => {
   try {
-    const result = await pool.query(`SELECT id, name, description, color, TO_CHAR(due_date, 'YYYY-MM-DD') as due_date, completed, created_at, updated_at FROM tasks`);
+    const result = await pool.query(`SELECT id, name, description, color, TO_CHAR(due_date, 'YYYY-MM-DD') as due_date, completed, created_at, updated_at FROM tasks ORDER BY position ASC`);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -28,14 +28,18 @@ app.get("/tasks", async (req, res) => {
 app.post("/tasks", async (req, res) => {
   try {
     const { name, description, color, due_date } = req.body;
+    const max = await pool.query(`SELECT MAX(position) FROM tasks`);
+    const newPosition = (max.rows[0].max ?? 0) + 1;
+
     const result = await pool.query(
-      `INSERT INTO tasks (name, description, color, due_date)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO tasks (name, description, color, due_date, position)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
       [name,
         description || null,
         color || "gray",
-        due_date || null]
+        due_date || null,
+        newPosition]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -100,6 +104,36 @@ app.patch("/tasks/:id/toggle", async (req, res) => {
       [id]
     );
     res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database error");
+  }
+});
+
+app.patch("/tasks/reorder", async (req, res) => {
+  try {
+    const { type } = req.body;
+    const result = await pool.query(`SELECT * FROM tasks`);
+    let tasks = result.rows;
+
+    if (type === "asc") {
+      tasks.sort((a, b) =>
+        new Date(a.due_date || 0) - new Date(b.due_date || 0)
+      );
+    }
+    if (type === "desc") {
+      tasks.sort((a, b) =>
+        new Date(b.due_date || 0) - new Date(a.due_date || 0)
+      );
+    }
+
+    for (let i = 0; i < tasks.length; i++) {
+      await pool.query(
+        `UPDATE tasks SET position = $1 WHERE id = $2`,
+        [i, tasks[i].id]
+      );
+    }
+    res.json({ message: "Order updated" });
   } catch (err) {
     console.error(err);
     res.status(500).send("Database error");

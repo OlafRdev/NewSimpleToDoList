@@ -94,6 +94,26 @@ function App() {
   };
 
   const [theme, setTheme] = useState<"light" | "dark">(() => getInitialTheme());
+
+  const sortAsc = async () => {
+    await fetch("http://localhost:8001/tasks/reorder", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "asc" })
+    });
+
+    await fetchTasks();
+  };
+
+  const sortDesc = async () => {
+    await fetch("http://localhost:8001/tasks/reorder", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "desc" })
+    });
+
+    await fetchTasks();
+  };
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem("theme", theme);
@@ -107,13 +127,19 @@ function App() {
       <div className="flex items-center justify-center">
         <Search className="m-2" /> <input type="search" placeholder="Search for a task" className="w-80 m-2" value={search} onChange={(e) => setSearch(e.target.value)} />
         <button onClick={() => setShowForm(true)} className="flex items-center gap-2 bg-blue-500 px-4 py-2 hover:bg-blue-700  text-white rounded transition-all duration-300 ease-in-out"><BadgePlus /> Add new task</button>
-      </div><br />
-      <select className="block mx-auto w-lg m-8" value={filter} onChange={(e) => setFilter(e.target.value)}>
-        <option value="all">All tasks</option>
-        <option value="active">Active tasks</option>
-        <option value="completed">Completed tasks</option>
-      </select>
-      <br />
+      </div>
+      {tasks.length === 0 ? "" :
+        (
+          <><br />
+            <select className="block mx-auto w-lg m-8" value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="all">All tasks</option>
+              <option value="active">Active tasks</option>
+              <option value="completed">Completed tasks</option>
+            </select><br />
+          </>
+        )
+      }
+
       {showForm && !editingTask && (
         <TaskForm
           mode="create"
@@ -142,8 +168,8 @@ function App() {
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-screen">
           <FolderDot size={100} /><br />
-          <h2>No tasks yet</h2>
-          <p>You can add a task by fulfilling the adding task form.</p>
+          <h2 className="text-3xl font-medium">No tasks yet</h2>
+          <p className="text-md">You can add a task by fulfilling the adding task form.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4 p-4">
@@ -175,9 +201,14 @@ function App() {
       )}
       <div className="toolbar">
         <button onClick={toggleTheme}>{theme === "light" ? <Moon /> : <Sun />}</button>
-        <button><CalendarArrowUp /></button>
-        <button><CalendarArrowDown /></button>
-        <button><FileDown /></button>
+        {tasks.length === 0 ? "" :
+          (
+            <>
+              <button onClick={sortAsc}><CalendarArrowUp /></button>
+              <button onClick={sortDesc}><CalendarArrowDown /></button>
+              <button><FileDown /></button>
+            </>
+          )}
         <button><Info /></button>
       </div>
     </>
