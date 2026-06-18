@@ -3,6 +3,7 @@ import { BadgePlus, Search, FolderDot, Trash2, PenLine, CircleCheck, History, In
 import TaskForm from "./TaskForm";
 import TaskInfo from "./TaskInfo";
 import type { Task } from "./task";
+import About from "./About";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
@@ -13,6 +14,8 @@ function App() {
   const [infoTask, setInfoTask] = useState<Task | null>(null);
   const [filter, setFilter] = useState("all");
   const [isInfoClosing, setIsInfoClosing] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const [isAboutClosing, setIsAboutClosing] = useState(false);
 
 
   const fetchTasks = async () => {
@@ -61,6 +64,15 @@ function App() {
     setTimeout(() => {
       setInfoTask(null);
       setIsInfoClosing(false);
+    }, 250);
+  };
+
+  const closeAbout = () => {
+    setIsAboutClosing(true);
+
+    setTimeout(() => {
+      setShowAbout(false);
+      setIsAboutClosing(false);
     }, 250);
   };
 
@@ -199,6 +211,12 @@ function App() {
           isClosing={isInfoClosing}
         />
       )}
+      {showAbout && (
+        <About
+          onClose={closeAbout}
+          isClosing={isAboutClosing}
+        />
+      )}
       <div className="toolbar">
         <button onClick={toggleTheme}>{theme === "light" ? <Moon /> : <Sun />}</button>
         {tasks.length === 0 ? "" :
@@ -209,7 +227,7 @@ function App() {
               <button><FileDown /></button>
             </>
           )}
-        <button><Info /></button>
+        <button onClick={() => setShowAbout(true)}><Info /></button>
       </div>
     </>
   );
