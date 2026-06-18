@@ -126,6 +126,21 @@ function App() {
 
     await fetchTasks();
   };
+
+  const exportJSON = () => {
+    const data = JSON.stringify(tasks, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a") as HTMLAnchorElement;
+    a.href = url;
+    a.download = "tasks.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem("theme", theme);
@@ -224,7 +239,7 @@ function App() {
             <>
               <button onClick={sortAsc}><CalendarArrowUp /></button>
               <button onClick={sortDesc}><CalendarArrowDown /></button>
-              <button><FileDown /></button>
+              <button onClick={exportJSON}><FileDown /></button>
             </>
           )}
         <button onClick={() => setShowAbout(true)}><Info /></button>
