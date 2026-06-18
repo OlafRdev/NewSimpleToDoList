@@ -11,6 +11,7 @@ function App() {
   const [isClosing, setIsClosing] = useState(false);
   const [search, setSearch] = useState("");
   const [infoTask, setInfoTask] = useState<Task | null>(null);
+  const [filter, setFilter] = useState("all");
 
 
   const fetchTasks = async () => {
@@ -54,11 +55,15 @@ function App() {
   };
 
   const filteredTasks = tasks.filter((task) => {
-    const q = search.toLowerCase();
+    const matchesSearch =
+      task.name.toLowerCase().includes(search.toLowerCase());
 
-    return (
-      task.name.toLowerCase().includes(q)
-    );
+    const matchesFilter =
+      filter === "all" ||
+      (filter === "active" && !task.completed) ||
+      (filter === "completed" && task.completed);
+
+    return matchesSearch && matchesFilter;
   });
   useEffect(() => {
     fetchTasks();
@@ -72,7 +77,12 @@ function App() {
       <div className="flex items-center justify-center">
         <Search className="m-2" /> <input type="search" placeholder="Search for a task" className="w-80 m-2" value={search} onChange={(e) => setSearch(e.target.value)} />
         <button onClick={() => setShowForm(true)} className="flex items-center gap-2 bg-blue-500 px-4 py-2 hover:bg-blue-700  text-white rounded transition-all duration-300 ease-in-out"><BadgePlus /> Add new task</button>
-      </div>
+      </div><br />
+      <select className="block mx-auto w-lg m-8" value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <option value="all">All tasks</option>
+        <option value="active">Active tasks</option>
+        <option value="completed">Completed tasks</option>
+      </select>
       <br />
       {showForm && !editingTask && (
         <TaskForm
