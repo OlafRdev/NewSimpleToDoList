@@ -89,8 +89,8 @@ function TaskForm({ onClose, onSuccess, mode, task }: TaskFormProps) {
     return (
         <div className="flex justify-center mt-10">
             <form className="w-105 p-6 border rounded shadow flex flex-col gap-4 items-center" onSubmit={handleSubmit}>
-                {mode === "edit" && (<button type="button" onClick={onClose} className="cancel-btn"><X /></button>)}
-                <h2>{mode === "edit" ? "Edit task" : "Add new task"}</h2> <br />
+                {mode === "edit" && (<button type="button" onClick={onClose} className="self-end cancel-btn"><X /></button>)}
+                <h2 className="text-lg font-semibold">{mode === "edit" ? "Edit task" : "Add new task"}</h2> <br />
                 <div><label>Name <br /><input type="text" placeholder="Task name" required name="name" value={form.name} onChange={handleChange} /></label></div> <br /><br />
                 <div><label>Description <br /><textarea placeholder="Task description" rows={4} name="description" value={form.description} onChange={handleChange}></textarea></label></div> <br /><br />
                 <div><label>Due date <br /><input type="date" name="due_date" value={form.due_date} onChange={handleChange} /></label></div> <br /><br />
