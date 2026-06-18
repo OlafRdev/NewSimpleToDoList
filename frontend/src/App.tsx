@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BadgePlus, Search, FolderDot, Trash2, PenLine, CircleCheck, History, Info } from "lucide-react";
+import { BadgePlus, Search, FolderDot, Trash2, PenLine, CircleCheck, History, Info, CalendarArrowUp, CalendarArrowDown, FileDown, Sun, Moon } from "lucide-react";
 import TaskForm from "./TaskForm";
 import TaskInfo from "./TaskInfo";
 import type { Task } from "./task";
@@ -12,6 +12,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [infoTask, setInfoTask] = useState<Task | null>(null);
   const [filter, setFilter] = useState("all");
+  const [isInfoClosing, setIsInfoClosing] = useState(false);
 
 
   const fetchTasks = async () => {
@@ -54,6 +55,15 @@ function App() {
     }, 250);
   };
 
+  const closeInfoModal = () => {
+    setIsInfoClosing(true);
+
+    setTimeout(() => {
+      setInfoTask(null);
+      setIsInfoClosing(false);
+    }, 250);
+  };
+
   const filteredTasks = tasks.filter((task) => {
     const matchesSearch =
       task.name.toLowerCase().includes(search.toLowerCase());
@@ -65,12 +75,32 @@ function App() {
 
     return matchesSearch && matchesFilter;
   });
+
+  const toggleTheme = () => {
+    setTheme((p) => (p === "light" ? "dark" : "light"));
+  };
+
   useEffect(() => {
     fetchTasks();
   }, []);
+
+  const getInitialTheme = (): "light" | "dark" => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") return saved;
+
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  };
+
+  const [theme, setTheme] = useState<"light" | "dark">(() => getInitialTheme());
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
+  }, [theme]);
   return (
     <>
-      <h1>
+      <h1 className="text-5xl text-center m-8">
         NewSimpleToDoList
       </h1>
       <br />
@@ -120,12 +150,12 @@ function App() {
           {filteredTasks.map((task) => (
             <div
               key={task.id}
-              className={`border rounded-xl p-4 task ${task.completed ? "completed" : ""}`}
+              className={`border rounded-xl p-4 w-7xl mx-auto task ${task.completed ? "completed" : ""}`}
               style={{ backgroundColor: task.color }}
             >
-              <h2>{task.name}</h2>
-              {task.description && (<p>{task.description}</p>)}
-              {task.due_date && <small>{formatDate(task.due_date)}</small>}
+              <h2 className="text-2xl text-gray-200 font-semibold">{task.name}</h2>
+              {task.description && (<p className="text-gray-600">{task.description}</p>)}
+              {task.due_date && <small className="text-gray-500">{formatDate(task.due_date)}</small>}
               <div className="task-options">
                 <button onClick={() => setInfoTask(task)} className="cursor-pointer" title="About task"><Info /></button>
                 <button onClick={() => handleToggle(task.id)} className="cursor-pointer" title={task.completed ? "Mark as active" : "Mark as completed"}>{task.completed ? <History /> : <CircleCheck />}</button>
@@ -139,9 +169,17 @@ function App() {
       {infoTask && (
         <TaskInfo
           task={infoTask}
-          onClose={() => setInfoTask(null)}
+          onClose={closeInfoModal}
+          isClosing={isInfoClosing}
         />
       )}
+      <div className="toolbar">
+        <button onClick={toggleTheme}>{theme === "light" ? <Moon /> : <Sun />}</button>
+        <button><CalendarArrowUp /></button>
+        <button><CalendarArrowDown /></button>
+        <button><FileDown /></button>
+        <button><Info /></button>
+      </div>
     </>
   );
 }
