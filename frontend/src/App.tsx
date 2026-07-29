@@ -207,8 +207,8 @@ function App() {
               style={{ backgroundColor: task.color }}
             >
               <h2 className="text-2xl text-gray-200 font-semibold">{task.name}</h2>
-              {task.description && (<p className="text-gray-600">{task.description}</p>)}
-              {task.due_date && <small className="text-gray-500">{formatDate(task.due_date)}</small>}
+              {task.description && (<p className="text-gray-700">{task.description}</p>)}
+              {task.due_date && <small className="text-gray-800">{formatDate(task.due_date)}</small>}
               <div className="task-options">
                 <button onClick={() => setInfoTask(task)} className="cursor-pointer" title="About task"><Info /></button>
                 <button onClick={() => handleToggle(task.id)} className="cursor-pointer" title={task.completed ? "Mark as active" : "Mark as completed"}>{task.completed ? <History /> : <CircleCheck />}</button>
