@@ -29,6 +29,11 @@ NewSimpleToDoList is a full-stack web-based to-do list application. The purpose 
 - CORS
 - PostgreSQL
 
+### ♾️ DevOps
+
+- Docker
+- Docker Compose
+
 ## ✨ Features
 
 - Full task database-based CRUD
