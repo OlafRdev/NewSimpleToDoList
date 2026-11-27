@@ -41,35 +41,30 @@ NewSimpleToDoList is a full-stack web-based to-do list application. The purpose 
 - Task database export to JSON
 - Responsive user interface
 
-## 🚀 Running the application
-
-Start the database server first, then the backend server, after that start the frontend development server.
+## 🐳 Running with Docker
 
 Frontend: http://localhost:5173
 Backend API: http://localhost:8001
+PostgreSQL: `localhost:5433`
 
-### 🗄️ Database part
+Docker Desktop required
 
-1. Make sure that you have PostgreSQL(including pgAdmin) installed
-2. Launch pgAdmin
-3. Create a database named `todo`
-4. Open Query Tool, paste the contents of `db.sql`, and execute the script.
-5. Make sure the database credentials match those in your `.env` file.
+### Installation
 
-### ⚙️ Backend part
+1. Install and launch Docker Desktop.
+2. Clone the repository and open its main directory.
+3. Copy `.env.example` and rename the copy to `.env`.
+4. Run the application:
 
-1. Make sure that you have Node.js and PostgreSQL(including pgAdmin) installed
-2. Go into command prompt on the backend directory
-3. Type `npm install`
-4. Create an `.env` file with `DATABASE_URL=postgresql://<username>:<password>@<localhost>:<port>/<database name>`
-5. Type `node src/server.js`
+```docker compose up --build```
 
-### 🎨 Frontend part
+The database is automatically initialized using `database/db.sql` on first startup.
 
-1. Make sure that you have Node.js installed
-2. Go into command prompt on the frontend directory
-3. Type `npm install`
-4. Type `npm run dev`
+### Stopping the application
+
+```docker compose down```
+
+Database data is preserved between restarts.
 
 ## 👨‍💻 Author
 
